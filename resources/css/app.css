@@ -3,5 +3,36 @@
 @tailwind utilities;
 
 @layer base {
+    html { scroll-behavior: smooth; }
     body { @apply bg-cream text-ink; }
+    [x-cloak] { display: none !important; }
+    :focus-visible { @apply outline-none ring-2 ring-primary-600 ring-offset-2; }
+}
+
+@layer components {
+    .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-base font-semibold transition duration-200 active:scale-95 disabled:pointer-events-none disabled:opacity-50; }
+    .btn-utama { @apply btn bg-primary-600 text-white shadow-sm hover:-translate-y-0.5 hover:bg-primary-700 hover:shadow-lg; }
+    .btn-aksen { @apply btn bg-accent-500 text-lg font-bold text-white shadow-sm hover:-translate-y-0.5 hover:bg-accent-700 hover:shadow-lg; }
+    .btn-garis { @apply btn border border-line bg-white text-ink hover:border-primary-500 hover:bg-primary-50; }
+    .btn-hapus { @apply btn bg-berry-600 text-white hover:opacity-90; }
+    .tautan { @apply inline-flex min-h-[44px] items-center font-semibold text-primary-700 underline-offset-4 hover:underline; }
+    .kartu { @apply rounded-2xl border border-line bg-white shadow-sm; }
+    .kartu-hidup { @apply kartu transition duration-300 hover:-translate-y-1 hover:border-primary-300 hover:shadow-xl; }
+    .isian { @apply min-h-[44px] w-full rounded-xl border-line bg-white text-base text-ink transition focus:border-primary-600 focus:ring-primary-600; }
+    .judul { @apply font-heading text-3xl font-bold text-primary-900 md:text-4xl; }
+    .subjudul { @apply font-heading text-2xl font-semibold text-primary-900; }
+    .wadah { @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8; }
+    .tabel { @apply w-full text-left text-sm; }
+    .tabel th { @apply whitespace-nowrap px-4 py-3 font-semibold text-ink-muted; }
+    .tabel td { @apply px-4 py-3 align-middle; }
+    .tabel tbody tr { @apply border-t border-line transition-colors hover:bg-primary-50; }
+}
+
+/* Muncul saat digulir. Hanya aktif bila JavaScript berjalan, jadi konten tidak pernah hilang. */
+.js [data-muncul] { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); transition-delay: var(--jeda, 0ms); }
+.js [data-muncul].tampak { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0ms !important; }
 }

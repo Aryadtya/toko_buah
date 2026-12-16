@@ -1,1 +1,27 @@
-<x-app-layout><x-slot name="header"><h2 class="font-heading text-3xl font-bold text-primary-900">Alamat saya</h2></x-slot><div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8"><a href="{{ route('alamat.create') }}" class="rounded-xl bg-primary-600 px-5 py-2.5 font-semibold text-white">Tambah alamat</a>@foreach($alamat as $item)<div class="mt-4 rounded-2xl border border-line bg-white p-4"><div class="flex justify-between"><div><p class="font-semibold">{{ $item->penerima }} · {{ $item->no_hp }}</p><p>{{ $item->alamat_lengkap }}, {{ $item->kota }} {{ $item->kode_pos }}</p></div>@if($item->is_utama)<span class="rounded-full bg-primary-100 px-3 py-1 text-sm text-primary-700">Utama</span>@endif</div><div class="mt-3 flex gap-3"><a href="{{ route('alamat.edit',$item) }}" class="text-primary-700">Ubah</a><form method="POST" action="{{ route('alamat.destroy',$item) }}">@csrf @method('DELETE')<button class="text-berry-600">Hapus</button></form></div></div>@endforeach</div></x-app-layout>
+<x-app-layout judul="Alamat saya">
+    <div class="wadah !max-w-4xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="judul">Alamat saya</h1>
+            <a href="{{ route('alamat.create') }}" class="btn-utama">+ Tambah alamat</a>
+        </div>
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
+            @forelse ($alamat as $a)
+                <article class="kartu-hidup flex animate-naik flex-col p-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <p class="min-w-0 break-words font-semibold">{{ $a->penerima }} · {{ $a->no_hp }}</p>
+                        @if ($a->is_utama)<span class="rounded-full bg-primary-100 px-3 py-1 text-sm font-semibold text-primary-700">Utama</span>@endif
+                    </div>
+                    <p class="mt-1 flex-1 break-words text-ink-muted">{{ $a->alamat_lengkap }}, {{ $a->kota }} {{ $a->kode_pos }}</p>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <a href="{{ route('alamat.edit', $a) }}" class="btn-garis">Ubah</a>
+                        @unless ($a->is_utama)<form method="POST" action="{{ route('alamat.utama', $a) }}">@csrf @method('PATCH')<button class="btn-garis">Jadikan utama</button></form>@endunless
+                        <form method="POST" action="{{ route('alamat.destroy', $a) }}" onsubmit="return confirm('Hapus alamat ini?')" class="ml-auto">@csrf @method('DELETE')<button class="btn-hapus">Hapus</button></form>
+                    </div>
+                </article>
+            @empty
+                <x-kosong judul="Belum ada alamat" emoji="🏠">Tambahkan alamat agar bisa checkout.</x-kosong>
+            @endforelse
+        </div>
+        <div class="mt-6">{{ $alamat->links() }}</div>
+    </div>
+</x-app-layout>
