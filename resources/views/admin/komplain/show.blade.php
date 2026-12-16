@@ -7,7 +7,7 @@
             <a href="{{ route('admin.pesanan.show', $komplain->pesanan->kode) }}" class="tautan">Pesanan {{ $komplain->pesanan->kode }}</a>
             <p class="text-sm">{{ $komplain->pesanan->detailPesanan->map(fn ($d) => "{$d->nama_buah} × {$d->jumlah}")->join(', ') }}</p>
             <p class="mt-3 whitespace-pre-line break-words">{{ $komplain->deskripsi }}</p>
-            @if ($komplain->foto_bukti)<a href="{{ asset('storage/'.$komplain->foto_bukti) }}" target="_blank" rel="noopener"><img src="{{ asset('storage/'.$komplain->foto_bukti) }}" alt="Foto bukti" class="mt-3 max-h-80 rounded-xl object-contain"></a>@endif
+            @if ($komplain->foto_bukti)<a href="{{ \App\Support\Foto::url($komplain->foto_bukti) }}" target="_blank" rel="noopener"><img src="{{ \App\Support\Foto::url($komplain->foto_bukti) }}" alt="Foto bukti" class="mt-3 max-h-80 rounded-xl object-contain"></a>@endif
         </section>
         <section class="kartu min-w-0 p-5">
             @if (in_array($komplain->status->value, ['baru', 'diproses']))

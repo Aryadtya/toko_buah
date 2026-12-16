@@ -7,9 +7,10 @@ use App\Http\Requests\BuahRequest;
 use App\Http\Requests\StokRequest;
 use App\Models\Buah;
 use App\Models\Kategori;
+use App\Support\Foto;
+use App\Support\Pencarian;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class BuahController extends Controller
 {
@@ -19,7 +20,7 @@ class BuahController extends Controller
 
         return view('admin.buah.index', [
             'buah' => Buah::with('kategori')
-                ->when($q !== '', fn ($query) => $query->where('nama', 'like', '%'.addcslashes($q, '%_\\').'%'))
+                ->when($q !== '', fn ($query) => $query->where('nama', Pencarian::like(), '%'.addcslashes($q, '%_\\').'%'))
                 ->when($request->integer('kategori'), fn ($query, $id) => $query->where('kategori_id', $id))
                 ->latest()->latest('id')->paginate(15)->withQueryString(),
             'kategori' => Kategori::orderBy('nama')->get(),
@@ -36,7 +37,7 @@ class BuahController extends Controller
         $data = $request->safe()->except('foto');
         $data['tampil'] = $request->boolean('tampil');
         $data['slug'] = Buah::buatSlug($data['nama']);
-        $data['foto'] = $request->file('foto')?->store('buah', 'public');
+        $data['foto'] = $request->file('foto') ? Foto::simpan($request->file('foto'), 'buah') : null;
         Buah::create($data);
 
         return redirect()->route('admin.buah.index')->with('success', 'Buah ditambahkan.');
@@ -68,12 +69,10 @@ class BuahController extends Controller
         $lama = null;
         if ($request->hasFile('foto')) {
             $lama = $buah->foto;
-            $data['foto'] = $request->file('foto')->store('buah', 'public');
+            $data['foto'] = Foto::simpan($request->file('foto'), 'buah');
         }
         $buah->update($data);
-        if ($lama) {
-            Storage::disk('public')->delete($lama);
-        }
+        Foto::hapus($lama);
 
         return redirect()->route('admin.buah.index')->with('success', 'Buah diperbarui.');
     }
@@ -86,9 +85,7 @@ class BuahController extends Controller
             $buah->update(['foto' => null]);
             $buah->delete();
         });
-        if ($foto) {
-            Storage::disk('public')->delete($foto);
-        }
+        Foto::hapus($foto);
 
         return redirect()->route('admin.buah.index')->with('success', 'Buah dihapus.');
     }

@@ -12,6 +12,7 @@ use App\Http\Requests\AksiPesananRequest;
 use App\Models\Pesanan;
 use App\Services\PembayaranService;
 use App\Services\PesananService;
+use App\Support\Pencarian;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -37,8 +38,8 @@ class PesananController extends Controller
                 ->when($metode, fn ($query) => $query->whereHas('pembayaran', fn ($p) => $p->where('metode', $metode)))
                 ->when($filter['dari'] ?? null, fn ($query, $d) => $query->whereDate('created_at', '>=', $d))
                 ->when($filter['sampai'] ?? null, fn ($query, $d) => $query->whereDate('created_at', '<=', $d))
-                ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('kode', 'like', "%{$q}%")
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$q}%"))))
+                ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('kode', Pencarian::like(), "%{$q}%")
+                    ->orWhereHas('user', fn ($u) => $u->where('name', Pencarian::like(), "%{$q}%"))))
                 ->latest()->latest('id')->paginate(15)->withQueryString(),
         ]);
     }

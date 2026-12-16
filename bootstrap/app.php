@@ -3,6 +3,7 @@
 use App\Exceptions\AturanBisnis;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsCustomer;
+use App\Http\Middleware\JalankanTugasBerkala;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Di belakang proxy Vercel: percayai header X-Forwarded-* agar alamat https dan IP pengunjung benar.
+        $middleware->trustProxies(at: '*');
+        $middleware->web(append: [JalankanTugasBerkala::class]);
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
             'customer' => EnsureUserIsCustomer::class,

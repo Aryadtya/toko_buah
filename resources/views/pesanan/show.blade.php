@@ -102,7 +102,7 @@
                     <section class="kartu p-4 sm:p-5">
                         <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="subjudul">Komplain: {{ $k->jenis->label() }}</h2><x-badge :status="$k->status" /></div>
                         <p class="mt-2 whitespace-pre-line break-words">{{ $k->deskripsi }}</p>
-                        @if ($k->foto_bukti)<img src="{{ asset('storage/'.$k->foto_bukti) }}" alt="Foto bukti komplain" loading="lazy" class="mt-3 max-h-64 rounded-xl object-contain">@endif
+                        @if ($k->foto_bukti)<img src="{{ \App\Support\Foto::url($k->foto_bukti) }}" alt="Foto bukti komplain" loading="lazy" class="mt-3 max-h-64 rounded-xl object-contain">@endif
                         @if ($k->tanggapan)<div class="mt-3 rounded-xl bg-primary-50 p-3"><p class="text-sm font-semibold">Tanggapan admin · {{ tanggal($k->ditanggapi_pada) }}</p><p class="whitespace-pre-line break-words">{{ $k->tanggapan }}</p></div>@endif
                     </section>
                 @endforeach

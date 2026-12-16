@@ -6,8 +6,8 @@ use App\Enums\StatusPesanan;
 use App\Http\Requests\KomplainRequest;
 use App\Models\Pesanan;
 use App\Services\PesananService;
+use App\Support\Foto;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class KomplainController extends Controller
@@ -26,14 +26,12 @@ class KomplainController extends Controller
     public function store(KomplainRequest $request, Pesanan $pesanan, PesananService $service)
     {
         $data = $request->safe()->except('foto_bukti');
-        $path = $request->file('foto_bukti')?->store('komplain', 'public');
+        $path = $request->file('foto_bukti') ? Foto::simpan($request->file('foto_bukti'), 'komplain') : null;
 
         try {
             $service->ajukanKomplain($pesanan, $data + ['foto_bukti' => $path]);
         } catch (Throwable $e) {
-            if ($path) {
-                Storage::disk('public')->delete($path);
-            }
+            Foto::hapus($path);
             throw $e;
         }
 

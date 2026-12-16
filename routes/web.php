@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AlamatController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\FotoController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\KomplainController;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [KatalogController::class, 'index'])->name('beranda');
 Route::get('/buah', [KatalogController::class, 'index'])->name('katalog.index');
 Route::get('/buah/{buah:slug}', [KatalogController::class, 'show'])->name('katalog.show');
+
+Route::get('/foto/{path}', FotoController::class)->where('path', '.+')->name('foto.tampil');
 
 Route::post('/midtrans/notification', MidtransWebhookController::class)->middleware('throttle:30,1')->name('midtrans.notifikasi');
 

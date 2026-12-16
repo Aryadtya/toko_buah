@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Buah;
 use App\Models\Kategori;
+use App\Support\Pencarian;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -22,11 +23,11 @@ class KatalogController extends Controller
         $kategori = $semua->first(fn ($k) => (string) $k->id === $filter || Str::slug($k->nama) === $filter);
 
         $buah = Buah::query()->where('tampil', true)->with('kategori')->denganRating()->denganTerjual()
-            ->when($q !== '', fn ($query) => $query->where('nama', 'like', '%'.addcslashes($q, '%_\\').'%'))
+            ->when($q !== '', fn ($query) => $query->where('nama', Pencarian::like(), '%'.addcslashes($q, '%_\\').'%'))
             ->when($filter !== '', fn ($query) => $query->where('kategori_id', $kategori?->id ?? 0));
 
         match ($urut) {
-            'terpopuler' => $buah->orderByDesc('terjual')->orderByDesc('id'),
+            'terpopuler' => Pencarian::urutTurun($buah, 'terjual')->orderByDesc('id'),
             'termurah' => $buah->orderBy('harga'),
             'termahal' => $buah->orderByDesc('harga'),
             default => $buah->latest()->orderByDesc('id'),
@@ -34,7 +35,7 @@ class KatalogController extends Controller
 
         // Peringkat di beranda: hanya buah yang benar-benar pernah terjual.
         $terpopuler = $request->routeIs('beranda') && ! $request->hasAny(['q', 'kategori', 'urut', 'page'])
-            ? Buah::where('tampil', true)->denganRating()->denganTerjual()->orderByDesc('terjual')->orderByDesc('id')->limit(4)->get()->where('terjual', '>', 0)->values()
+            ? Pencarian::urutTurun(Buah::where('tampil', true)->denganRating()->denganTerjual(), 'terjual')->orderByDesc('id')->limit(4)->get()->where('terjual', '>', 0)->values()
             : collect();
 
         return view('katalog.index', [
