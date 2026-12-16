@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'between' => ['numeric' => ':attribute harus antara :min dan :max.', 'string' => ':attribute harus :min sampai :max karakter.', 'file' => ':attribute harus :min sampai :max KB.'],
+    'boolean' => ':attribute harus ya atau tidak.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Sandi lama salah.',
+    'date' => ':attribute bukan tanggal yang valid.',
+    'email' => ':attribute harus alamat email yang valid.',
+    'enum' => 'Pilihan :attribute tidak valid.',
+    'exists' => 'Pilihan :attribute tidak valid.',
+    'image' => ':attribute harus berupa gambar.',
+    'in' => 'Pilihan :attribute tidak valid.',
+    'integer' => ':attribute harus bilangan bulat.',
+    'lowercase' => ':attribute harus huruf kecil.',
+    'max' => ['numeric' => ':attribute maksimal :max.', 'string' => ':attribute maksimal :max karakter.', 'file' => ':attribute maksimal :max KB.'],
+    'mimes' => ':attribute harus berformat :values.',
+    'min' => ['numeric' => ':attribute minimal :min.', 'string' => ':attribute minimal :min karakter.', 'file' => ':attribute minimal :min KB.'],
+    'numeric' => ':attribute harus angka.',
+    'password' => ['letters' => ':attribute harus mengandung huruf.', 'mixed' => ':attribute harus mengandung huruf besar dan kecil.', 'numbers' => ':attribute harus mengandung angka.', 'symbols' => ':attribute harus mengandung simbol.', 'uncompromised' => ':attribute pernah bocor, pilih yang lain.'],
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':attribute wajib diisi.',
+    'required_if' => ':attribute wajib diisi.',
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah dipakai.',
+    'uploaded' => ':attribute gagal diunggah. Pastikan ukurannya tidak lebih dari 2 MB.',
+
+    'attributes' => [
+        'name' => 'nama', 'email' => 'email', 'password' => 'sandi', 'current_password' => 'sandi lama', 'no_hp' => 'nomor HP',
+        'penerima' => 'nama penerima', 'alamat_lengkap' => 'alamat lengkap', 'kota' => 'kota', 'kode_pos' => 'kode pos', 'alamat_id' => 'alamat',
+        'layanan' => 'layanan antar', 'metode' => 'metode bayar', 'catatan' => 'catatan', 'jumlah' => 'jumlah', 'rating' => 'bintang', 'komentar' => 'komentar',
+        'jenis' => 'jenis komplain', 'deskripsi' => 'deskripsi', 'foto_bukti' => 'foto bukti', 'foto' => 'foto', 'nama' => 'nama', 'kategori_id' => 'kategori',
+        'harga' => 'harga', 'satuan' => 'satuan', 'stok' => 'stok', 'tanggapan' => 'tanggapan', 'status' => 'status', 'no_referensi' => 'nomor referensi', 'catatan_kurir' => 'catatan kurir',
+    ],
+];
