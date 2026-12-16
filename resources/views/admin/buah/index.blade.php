@@ -1,5 +1,5 @@
 <x-admin-layout judul="Buah">
-    <form class="kartu grid gap-3 p-4 md:grid-cols-[1fr_14rem_auto_auto] md:items-end">
+    <form class="kartu grid gap-3 p-4 sm:grid-cols-2 sm:items-end xl:grid-cols-[1fr_14rem_auto_auto]">
         <x-isian nama="q" label="Cari nama" tipe="search" :nilai="request('q')" />
         <x-isian nama="kategori" label="Kategori" tipe="select">
             <option value="">Semua</option>

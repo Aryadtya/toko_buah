@@ -815,3 +815,23 @@ Agent memakai nilai awal di bawah ini sampai pemilik proyek memutuskan lain.
 ## 20. Catatan agent
 
 (Agent menulis asumsi, penyimpangan, dan paket tambahan di sini, lengkap dengan alasannya.)
+
+### 2026-12-16 (Claude)
+
+**Paket tambahan:** hanya `midtrans/midtrans-php` dan `chart.js`, sesuai bagian 4.3.
+
+**Keputusan yang tidak diatur PRD:**
+- `App\Services\PesananService` ditambahkan untuk aksi pesanan (batal, kirim, selesai, komplain, lunas). Daftar transisi sah ada di `Pesanan::ubahStatus()`.
+- Route tambahan: `PATCH /alamat/{alamat}/utama` dan `DELETE /keranjang` (kosongkan).
+- Route verifikasi email dan konfirmasi sandi bawaan Breeze dihapus (di luar cakupan).
+- Alamat pertama otomatis menjadi alamat utama.
+- Pembayaran yang sudah `lunas` tetap `lunas` saat pesanan dibatalkan admin (refund manual dicatat di `catatan`). Akibatnya, sesuai definisi 8.3, masih terhitung sebagai penjualan sampai pemilik proyek memutuskan lain.
+- Omzet dan buah terlaris dihitung menurut tanggal bayar; omzet termasuk ongkir.
+- Kategori yang hanya dipakai buah yang sudah dihapus (soft delete) juga tidak bisa dihapus.
+- Gambar pengganti buah tanpa foto memakai emoji di atas gradasi palet.
+- Animasi memakai CSS dan JavaScript biasa, dan dimatikan bila perangkat meminta gerak minimal.
+- Test memakai database `toko_buah_test` (diatur di `phpunit.xml`).
+
+**Pemeriksaan responsif (tanpa scroll horizontal, lebar 320, 360, 390, 768, 1024, 1280, 1536 px):** `/`, `/buah/{slug}`, `/keranjang`, `/alamat`, `/alamat/create`, `/pesanan`, `/pesanan/{kode}`, `/profile`, `/admin`, `/admin/buah`, `/admin/buah/create`, `/admin/kategori`, `/admin/pesanan`, `/admin/pesanan/{kode}`, `/admin/komplain`, `/admin/ulasan`.
+
+**Belum diverifikasi:** pembayaran sandbox Midtrans sungguhan (kunci belum diisi, termasuk ketersediaan DANA), uji di ponsel fisik dan peramban selain Chromium.
