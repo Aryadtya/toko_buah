@@ -60,6 +60,11 @@ class BuahController extends Controller
             $data['slug'] = Buah::buatSlug($data['nama'], $buah->id);
         }
 
+        // Stok hanya ditulis bila admin memang mengubahnya.
+        if ($request->filled('stok_awal') && (int) $data['stok'] === $request->integer('stok_awal')) {
+            unset($data['stok']);
+        }
+
         $lama = null;
         if ($request->hasFile('foto')) {
             $lama = $buah->foto;

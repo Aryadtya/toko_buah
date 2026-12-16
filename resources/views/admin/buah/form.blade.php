@@ -10,6 +10,8 @@
         <x-isian nama="harga" label="Harga (Rupiah)" tipe="number" min="1" :nilai="$buah->harga" required />
         <x-isian nama="satuan" label="Satuan (kg, pack, buah)" :nilai="$buah->satuan" required maxlength="20" />
         <x-isian nama="stok" label="Stok" tipe="number" min="0" :nilai="$buah->stok" required />
+        {{-- Stok awal, agar menyimpan formulir tidak menimpa pengurangan dari pesanan yang masuk sementara itu. --}}
+        @if ($buah->exists)<input type="hidden" name="stok_awal" value="{{ old('stok_awal', $buah->stok) }}">@endif
         <x-isian nama="foto" label="Foto (jpg, png, webp, maks. 2 MB)" tipe="file" accept="image/jpeg,image/png,image/webp" />
         @if ($buah->fotoUrl())<img src="{{ $buah->fotoUrl() }}" alt="Foto {{ $buah->nama }} saat ini" class="h-32 w-32 rounded-xl object-cover">@endif
         <label class="flex min-h-[44px] items-center gap-3 sm:col-span-2"><input type="checkbox" name="tampil" value="1" @checked(old('_token') ? old('tampil') : $buah->tampil) class="h-5 w-5 rounded border-line text-primary-600 focus:ring-primary-600"> Tampilkan di web</label>

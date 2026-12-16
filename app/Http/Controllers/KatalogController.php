@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class KatalogController extends Controller
 {
-    public const URUT = ['terbaru' => 'Terbaru', 'termurah' => 'Harga termurah', 'termahal' => 'Harga termahal'];
+    public const URUT = ['terbaru' => 'Terbaru', 'terpopuler' => 'Terpopuler', 'termurah' => 'Harga termurah', 'termahal' => 'Harga termahal'];
 
     public function index(Request $request)
     {
@@ -21,17 +21,24 @@ class KatalogController extends Controller
         $filter = $request->string('kategori')->value();
         $kategori = $semua->first(fn ($k) => (string) $k->id === $filter || Str::slug($k->nama) === $filter);
 
-        $buah = Buah::query()->where('tampil', true)->with('kategori')->denganRating()
+        $buah = Buah::query()->where('tampil', true)->with('kategori')->denganRating()->denganTerjual()
             ->when($q !== '', fn ($query) => $query->where('nama', 'like', '%'.addcslashes($q, '%_\\').'%'))
             ->when($filter !== '', fn ($query) => $query->where('kategori_id', $kategori?->id ?? 0));
 
         match ($urut) {
+            'terpopuler' => $buah->orderByDesc('terjual')->orderByDesc('id'),
             'termurah' => $buah->orderBy('harga'),
             'termahal' => $buah->orderByDesc('harga'),
             default => $buah->latest()->orderByDesc('id'),
         };
 
+        // Peringkat di beranda: hanya buah yang benar-benar pernah terjual.
+        $terpopuler = $request->routeIs('beranda') && ! $request->hasAny(['q', 'kategori', 'urut', 'page'])
+            ? Buah::where('tampil', true)->denganRating()->denganTerjual()->orderByDesc('terjual')->orderByDesc('id')->limit(4)->get()->where('terjual', '>', 0)->values()
+            : collect();
+
         return view('katalog.index', [
+            'terpopuler' => $terpopuler,
             'buah' => $buah->paginate(12)->withQueryString(),
             'semuaKategori' => $semua,
             'kategoriAktif' => $kategori,

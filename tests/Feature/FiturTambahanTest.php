@@ -153,4 +153,35 @@ class FiturTambahanTest extends TestCase
     {
         $this->actingAs(User::factory()->create())->get('/admin/pengaturan')->assertForbidden();
     }
+
+    public function test_stok_berkurang_otomatis_dan_tidak_tertimpa_form_admin(): void
+    {
+        $buah = Buah::factory()->create(['stok' => 10]);
+        $data = ['nama' => $buah->nama, 'kategori_id' => $buah->kategori_id, 'harga' => $buah->harga, 'satuan' => 'kg', 'tampil' => '1'];
+        $this->pesanan(buah: $buah, jumlah: 4);
+        $this->assertSame(6, $buah->fresh()->stok);
+
+        // Admin membuka form saat stok 10, lalu menyimpan tanpa mengubah stok.
+        $this->actingAs($this->admin())->put("/admin/buah/{$buah->id}", $data + ['stok' => 10, 'stok_awal' => 10]);
+        $this->assertSame(6, $buah->fresh()->stok);
+        $this->put("/admin/buah/{$buah->id}", $data + ['stok' => 25, 'stok_awal' => 6]);
+        $this->assertSame(25, $buah->fresh()->stok);
+    }
+
+    public function test_terpopuler_menghitung_pembelian_yang_berhasil(): void
+    {
+        $laris = Buah::factory()->create(['nama' => 'Laris', 'slug' => 'laris', 'stok' => 50]);
+        $batal = Buah::factory()->create(['nama' => 'Batalan', 'slug' => 'batalan', 'stok' => 50]);
+        $service = app(PesananService::class);
+        $pesanan = $this->pesanan(buah: $laris, jumlah: 3);
+        $service->kirim($pesanan);
+        $service->selesaikan($pesanan);
+        $service->batalkan($this->pesanan(buah: $batal, jumlah: 20));
+
+        $hasil = Buah::denganTerjual()->pluck('terjual', 'id');
+        $this->assertSame(3, (int) $hasil[$laris->id]);
+        $this->assertSame(0, (int) $hasil[$batal->id]);
+        $this->get('/')->assertSee('Terpopuler')->assertSee('3 terjual');
+        $this->get('/buah?urut=terpopuler')->assertOk()->assertSeeInOrder(['Laris', 'Batalan']);
+    }
 }

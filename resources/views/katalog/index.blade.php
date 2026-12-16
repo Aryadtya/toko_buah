@@ -34,6 +34,20 @@
         </section>
     @endif
 
+    @if ($terpopuler->isNotEmpty())
+        <section class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><h2 class="subjudul">🔥 Terpopuler</h2><p class="text-sm text-ink-muted">Paling banyak dibeli pelanggan.</p></div>
+                <a href="{{ route('katalog.index', ['urut' => 'terpopuler']) }}" class="tautan">Lihat semua →</a>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                @foreach ($terpopuler as $item)
+                    <x-kartu-buah :buah="$item" :urutan="$loop->index" :peringkat="$loop->iteration" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <div class="wadah scroll-mt-20" id="katalog" x-data="{ filter: false }">
         <div class="flex items-end justify-between gap-3">
             <div>

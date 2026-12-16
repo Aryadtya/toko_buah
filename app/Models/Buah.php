@@ -37,15 +37,29 @@ class Buah extends Model
         $query->withAvg(['ulasan' => $tampil], 'rating')->withCount(['ulasan' => $tampil]);
     }
 
+    /** Jumlah terjual: pesanan yang sudah selesai atau lunas, tidak termasuk yang dibatalkan. */
+    public function scopeDenganTerjual(Builder $query): void
+    {
+        $query->withSum(['detailPesanan as terjual' => fn ($q) => $q->whereHas('pesanan', fn ($p) => $p
+            ->where('status', '!=', 'dibatalkan')
+            ->where(fn ($w) => $w->where('status', 'selesai')->orWhereHas('pembayaran', fn ($b) => $b->where('status', 'lunas'))))], 'jumlah');
+    }
+
     public function fotoUrl(): ?string
     {
         return $this->foto ? asset('storage/'.$this->foto) : null;
     }
 
+    /** Nama ilustrasi untuk buah yang tidak punya emoji, bila ada. */
+    public function ilustrasi(): ?string
+    {
+        return preg_match('/\b(durian|rambutan|salak|manggis|naga|belimbing)\b/i', $this->nama, $cocok) ? strtolower($cocok[1]) : null;
+    }
+
     /** Gambar pengganti bila buah belum punya foto. */
     public function emoji(): string
     {
-        $peta = ['pisang' => '🍌', 'jeruk' => '🍊', 'mangga' => '🥭', 'apel' => '🍎', 'anggur' => '🍇', 'semangka' => '🍉', 'melon' => '🍈', 'nanas' => '🍍', 'stroberi' => '🍓', 'pir' => '🍐', 'kiwi' => '🥝', 'lemon' => '🍋', 'ceri' => '🍒', 'kelapa' => '🥥', 'alpukat' => '🥑', 'persik' => '🍑', 'pepaya' => '🥭', 'jambu' => '🍐'];
+        $peta = ['pisang' => '🍌', 'jeruk' => '🍊', 'mangga' => '🥭', 'apel' => '🍎', 'anggur' => '🍇', 'semangka' => '🍉', 'melon' => '🍈', 'nanas' => '🍍', 'stroberi' => '🍓', 'pir' => '🍐', 'kiwi' => '🥝', 'lemon' => '🍋', 'ceri' => '🍒', 'kelapa' => '🥥', 'alpukat' => '🥑', 'persik' => '🍑', 'pepaya' => '🥭', 'jambu' => '🍐', 'blueberry' => '🫐'];
         foreach ($peta as $kata => $emoji) {
             if (preg_match('/\b'.$kata.'\b/i', $this->nama)) {
                 return $emoji;

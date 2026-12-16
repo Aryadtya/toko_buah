@@ -41,7 +41,9 @@ class DatabaseSeeder extends Seeder
             ['Nanas', 'Buah Tropis', 19000, 'buah', 14, 'Nanas madu, manis dengan sentuhan asam segar.'],
             ['Jambu', 'Buah Lokal', 21000, 'kg', 5, 'Jambu kristal renyah dengan biji sedikit.'],
         ] as [$nama, $jenis, $harga, $satuan, $stok, $deskripsi]) {
-            Buah::firstOrCreate(['slug' => str($nama)->slug()], ['kategori_id' => $kategori[$jenis]->id, 'nama' => $nama, 'harga' => $harga, 'satuan' => $satuan, 'stok' => $stok, 'deskripsi' => $deskripsi, 'tampil' => true]);
+            Buah::withTrashed()->firstOrCreate(['slug' => str($nama)->slug()], ['kategori_id' => $kategori[$jenis]->id, 'nama' => $nama, 'harga' => $harga, 'satuan' => $satuan, 'stok' => $stok, 'deskripsi' => $deskripsi, 'tampil' => true]);
         }
+
+        $this->call(BuahContohSeeder::class);
     }
 }

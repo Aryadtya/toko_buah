@@ -847,3 +847,10 @@ Permintaan ini mengubah bagian 7 (skema), 8, 11, dan 16.
 - **Beli sekarang** tanpa mengubah keranjang; **notifikasi** pesanan dikirim (diperiksa tiap 20 detik); **footer** dengan medsos dan lokasi.
 - **Skema baru:** tabel `metode_pembayaran` dan `pengaturan`; `pembayaran` + `tujuan_nama`, `tujuan_nomor`, `tujuan_atas_nama`, `kode_qr`, `dilaporkan_pada`; `pesanan` + `notif_kirim`.
 - **Paket tambahan:** `qrcode` (npm), untuk menggambar QR di browser.
+
+### 2026-12-16 (tambahan kedua)
+
+- Lencana metode bayar dan ikon medsos memakai warna khas masing-masing, di luar palet bagian 14.1 (atas permintaan pemilik proyek). Lencana berupa tulisan, bukan logo resmi.
+- 15 buah contoh tambahan (`BuahContohSeeder`); buah tanpa emoji memakai ilustrasi SVG sendiri.
+- **Terpopuler:** jumlah terjual dihitung dari pesanan `selesai` atau `lunas`, tidak termasuk `dibatalkan`. Tampil di beranda (4 teratas) dan sebagai pilihan urutan katalog.
+- Stok tetap berkurang saat checkout (8.1). Formulir ubah buah hanya menulis stok bila admin mengubahnya.
