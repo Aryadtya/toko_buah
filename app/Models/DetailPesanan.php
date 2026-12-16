@@ -22,7 +22,7 @@ class DetailPesanan extends Model
 
     public function buah()
     {
-        return $this->belongsTo(Buah::class);
+        return $this->belongsTo(Buah::class)->withTrashed();
     }
 
     public function ulasan()
