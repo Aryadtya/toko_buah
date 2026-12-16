@@ -16,5 +16,4 @@ class KategoriRequest extends FormRequest
     {
         return ['nama' => ['required', 'string', 'max:100', Rule::unique('kategori', 'nama')->ignore($this->route('kategori'))]];
     }
-
 }

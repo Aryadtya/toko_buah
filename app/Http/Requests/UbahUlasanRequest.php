@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UbahUlasanRequest extends FormRequest
 {
@@ -16,5 +15,4 @@ class UbahUlasanRequest extends FormRequest
     {
         return ['tampil' => ['required', 'boolean']];
     }
-
 }

@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class AlamatRequest extends FormRequest
 {
@@ -23,5 +22,4 @@ class AlamatRequest extends FormRequest
             'is_utama' => ['boolean'],
         ];
     }
-
 }

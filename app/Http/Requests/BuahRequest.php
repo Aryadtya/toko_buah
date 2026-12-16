@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class BuahRequest extends FormRequest
 {
@@ -25,5 +24,4 @@ class BuahRequest extends FormRequest
             'tampil' => ['boolean'],
         ];
     }
-
 }

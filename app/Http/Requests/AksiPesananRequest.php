@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\StatusKirim;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,10 +17,9 @@ class AksiPesananRequest extends FormRequest
     {
         return [
             'aksi' => ['required', Rule::in(['kirim', 'batal', 'kurir', 'lunas'])],
-            'status_kirim' => ['nullable', Rule::enum(\App\Enums\StatusKirim::class)],
+            'status_kirim' => ['nullable', Rule::enum(StatusKirim::class)],
             'no_referensi' => ['nullable', 'string', 'max:100'],
             'catatan_kurir' => ['nullable', 'string', 'max:1000'],
         ];
     }
-
 }

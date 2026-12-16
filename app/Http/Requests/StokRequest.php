@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StokRequest extends FormRequest
 {
@@ -16,5 +15,4 @@ class StokRequest extends FormRequest
     {
         return ['stok' => ['required', 'integer', 'min:0', 'max:1000000']];
     }
-
 }

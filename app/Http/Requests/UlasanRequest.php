@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UlasanRequest extends FormRequest
 {
@@ -19,5 +18,4 @@ class UlasanRequest extends FormRequest
             'komentar' => ['nullable', 'string', 'max:1000'],
         ];
     }
-
 }
