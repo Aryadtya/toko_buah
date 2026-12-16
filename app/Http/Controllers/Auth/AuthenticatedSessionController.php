@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\Buah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,8 +15,14 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
+        // Pengunjung yang datang dari halaman buah dikembalikan ke sana setelah masuk.
+        $slug = $request->string('kembali')->value();
+        if ($slug !== '' && Buah::where('slug', $slug)->where('tampil', true)->exists()) {
+            $request->session()->put('url.intended', route('katalog.show', $slug));
+        }
+
         return view('auth.login');
     }
 
@@ -28,7 +35,13 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        if ($request->user()->isAdmin()) {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->intended(route('beranda', absolute: false));
     }
 
     /**

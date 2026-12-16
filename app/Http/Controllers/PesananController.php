@@ -1,4 +1,84 @@
 <?php
+
 namespace App\Http\Controllers;
-use App\Enums\StatusPesanan; use App\Models\Pesanan; use Illuminate\Http\Request; use Illuminate\Support\Facades\DB;
-class PesananController extends Controller { public function index(){return view('pesanan.index',['pesanan'=>auth()->user()->pesanan()->with('pembayaran')->latest()->paginate(10)]);} public function show(Pesanan $pesanan){abort_unless($pesanan->user_id===auth()->id(),403);return view('pesanan.show',['pesanan'=>$pesanan->load('detailPesanan','pengiriman','pembayaran','komplain')]);} public function batal(Pesanan $pesanan){abort_unless($pesanan->user_id===auth()->id()&&$pesanan->status===StatusPesanan::MENUNGGU_PEMBAYARAN,403);DB::transaction(function()use($pesanan){foreach($pesanan->detailPesanan as $detail)$detail->buah()->lockForUpdate()->increment('stok',$detail->jumlah);$pesanan->update(['status'=>StatusPesanan::DIBATALKAN]);$pesanan->pembayaran->update(['status'=>'dibatalkan']);});return back()->with('success','Pesanan dibatalkan.');} public function selesai(Pesanan $pesanan){abort_unless($pesanan->user_id===auth()->id()&&$pesanan->status===StatusPesanan::DIKIRIM,403);$pesanan->update(['status'=>StatusPesanan::SELESAI,'selesai_pada'=>now()]);$pesanan->pengiriman->update(['diterima_pada'=>now(),'status_kirim'=>'terkirim']);return back()->with('success','Pesanan ditandai sudah diterima.');} }
+
+use App\Enums\MetodeBayar;
+use App\Enums\StatusPesanan;
+use App\Exceptions\AturanBisnis;
+use App\Models\Pesanan;
+use App\Services\Payment\PaymentGateway;
+use App\Services\PesananService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+class PesananController extends Controller
+{
+    public function index(Request $request)
+    {
+        $status = StatusPesanan::tryFrom($request->string('status')->value());
+
+        return view('pesanan.index', [
+            'status' => $status,
+            'pesanan' => $request->user()->pesanan()->with('pembayaran', 'detailPesanan')
+                ->when($status, fn ($q) => $q->where('status', $status))
+                ->latest()->latest('id')->paginate(10)->withQueryString(),
+        ]);
+    }
+
+    public function show(Pesanan $pesanan)
+    {
+        Gate::authorize('view', $pesanan);
+
+        return view('pesanan.show', [
+            'pesanan' => $pesanan->load('detailPesanan.ulasan', 'detailPesanan.buah', 'pengiriman', 'pembayaran', 'komplain'),
+        ]);
+    }
+
+    public function bayar(Pesanan $pesanan, PaymentGateway $gateway)
+    {
+        Gate::authorize('update', $pesanan);
+
+        $token = DB::transaction(function () use ($pesanan, $gateway) {
+            $pesanan = Pesanan::query()->lockForUpdate()->findOrFail($pesanan->id);
+            $bayar = $pesanan->pembayaran;
+
+            if ($pesanan->status !== StatusPesanan::MENUNGGU_PEMBAYARAN || $bayar->metode !== MetodeBayar::ONLINE) {
+                throw new AturanBisnis('Pesanan ini tidak menunggu pembayaran online.');
+            }
+            if ($pesanan->batas_bayar?->isPast()) {
+                throw new AturanBisnis('Batas waktu pembayaran sudah lewat.');
+            }
+            if (! $bayar->snap_token) {
+                $bayar->update(['snap_token' => $gateway->buatTransaksi($pesanan)]);
+            }
+
+            return $bayar->snap_token;
+        });
+
+        return response()->json(['snap_token' => $token]);
+    }
+
+    public function batal(Pesanan $pesanan, PesananService $service)
+    {
+        Gate::authorize('update', $pesanan);
+
+        DB::transaction(function () use ($pesanan, $service) {
+            // Pelanggan hanya boleh membatalkan pesanan yang belum dibayar.
+            if (Pesanan::query()->lockForUpdate()->findOrFail($pesanan->id)->status !== StatusPesanan::MENUNGGU_PEMBAYARAN) {
+                throw new AturanBisnis('Pesanan ini sudah tidak bisa dibatalkan.');
+            }
+            $service->batalkan($pesanan);
+        });
+
+        return back()->with('success', 'Pesanan dibatalkan.');
+    }
+
+    public function selesai(Pesanan $pesanan, PesananService $service)
+    {
+        Gate::authorize('update', $pesanan);
+        $service->selesaikan($pesanan);
+
+        return back()->with('success', 'Terima kasih! Pesanan ditandai sudah diterima.');
+    }
+}

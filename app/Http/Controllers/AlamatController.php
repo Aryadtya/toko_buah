@@ -1,4 +1,81 @@
 <?php
+
 namespace App\Http\Controllers;
-use App\Models\Alamat; use Illuminate\Http\Request; use Illuminate\Support\Facades\DB;
-class AlamatController extends Controller { public function index(){return view('alamat.index',['alamat'=>auth()->user()->alamat()->latest()->get()]);} public function create(){return view('alamat.form',['alamat'=>new Alamat]);} public function store(Request $request){$data=$request->validate(['penerima'=>'required|string|max:100','no_hp'=>'required|string|max:20','alamat_lengkap'=>'required|string','kota'=>'required|string|max:100','kode_pos'=>'nullable|string|max:10','is_utama'=>'boolean']); DB::transaction(function()use($data){$alamat=auth()->user()->alamat()->create($data);if($alamat->is_utama)auth()->user()->alamat()->whereKeyNot($alamat->id)->update(['is_utama'=>false]);});return redirect()->route('alamat.index')->with('success','Alamat disimpan.');} public function edit(Alamat $alamat){abort_unless($alamat->user_id===auth()->id(),403);return view('alamat.form',compact('alamat'));} public function update(Request $request,Alamat $alamat){abort_unless($alamat->user_id===auth()->id(),403);$data=$request->validate(['penerima'=>'required|string|max:100','no_hp'=>'required|string|max:20','alamat_lengkap'=>'required|string','kota'=>'required|string|max:100','kode_pos'=>'nullable|string|max:10','is_utama'=>'boolean']);DB::transaction(function()use($alamat,$data){$alamat->update($data);if($alamat->is_utama)$alamat->user->alamat()->whereKeyNot($alamat->id)->update(['is_utama'=>false]);});return redirect()->route('alamat.index')->with('success','Alamat diperbarui.');} public function destroy(Alamat $alamat){abort_unless($alamat->user_id===auth()->id(),403);$alamat->delete();return back()->with('success','Alamat dihapus.');} }
+
+use App\Http\Requests\AlamatRequest;
+use App\Models\Alamat;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+class AlamatController extends Controller
+{
+    public function index()
+    {
+        return view('alamat.index', ['alamat' => auth()->user()->alamat()->orderByDesc('is_utama')->latest()->paginate(10)]);
+    }
+
+    public function create()
+    {
+        return view('alamat.form', ['alamat' => new Alamat]);
+    }
+
+    public function store(AlamatRequest $request)
+    {
+        $data = $request->validated();
+        $user = $request->user();
+
+        DB::transaction(function () use ($data, $user) {
+            // Alamat pertama otomatis menjadi utama.
+            $utama = ! empty($data['is_utama']) || ! $user->alamat()->exists();
+            if ($utama) {
+                $user->alamat()->update(['is_utama' => false]);
+            }
+            $user->alamat()->create(['is_utama' => $utama] + $data);
+        });
+
+        return redirect()->route($user->keranjang()->exists() ? 'checkout.create' : 'alamat.index')->with('success', 'Alamat disimpan.');
+    }
+
+    public function edit(Alamat $alamat)
+    {
+        Gate::authorize('update', $alamat);
+
+        return view('alamat.form', compact('alamat'));
+    }
+
+    public function update(AlamatRequest $request, Alamat $alamat)
+    {
+        Gate::authorize('update', $alamat);
+        $data = $request->validated();
+
+        DB::transaction(function () use ($data, $alamat) {
+            $utama = ! empty($data['is_utama']);
+            if ($utama) {
+                $alamat->user->alamat()->whereKeyNot($alamat->id)->update(['is_utama' => false]);
+            }
+            $alamat->update(['is_utama' => $utama] + $data);
+        });
+
+        return redirect()->route('alamat.index')->with('success', 'Alamat diperbarui.');
+    }
+
+    public function utama(Alamat $alamat)
+    {
+        Gate::authorize('update', $alamat);
+
+        DB::transaction(function () use ($alamat) {
+            $alamat->user->alamat()->update(['is_utama' => false]);
+            $alamat->update(['is_utama' => true]);
+        });
+
+        return back()->with('success', 'Alamat utama diganti.');
+    }
+
+    public function destroy(Alamat $alamat)
+    {
+        Gate::authorize('delete', $alamat);
+        $alamat->delete();
+
+        return back()->with('success', 'Alamat dihapus.');
+    }
+}
