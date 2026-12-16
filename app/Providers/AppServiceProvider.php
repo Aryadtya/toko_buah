@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\StatusPesanan;
+use App\Models\Pengaturan;
+use App\Models\Pesanan;
 use App\Services\Payment\MidtransGateway;
 use App\Services\Payment\PaymentGateway;
 use Illuminate\Support\Facades\View;
@@ -18,7 +21,16 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('layouts.app', function ($view) {
             $user = auth()->user();
-            $view->with('jumlahKeranjang', $user && ! $user->isAdmin() ? (int) $user->keranjang()->sum('jumlah') : 0);
+            $pelanggan = $user && ! $user->isAdmin();
+            $view->with('jumlahKeranjang', $pelanggan ? (int) $user->keranjang()->sum('jumlah') : 0);
+            $view->with('notifPesanan', $pelanggan ? $user->pesanan()->where('notif_kirim', true)->count() : 0);
+            $view->with('toko', Pengaturan::semua());
+        });
+
+        // Jumlah pembayaran yang menunggu dicek, untuk menu admin.
+        View::composer('layouts.admin', function ($view) {
+            $view->with('perluDicek', Pesanan::where('status', StatusPesanan::MENUNGGU_PEMBAYARAN)
+                ->whereHas('pembayaran', fn ($q) => $q->whereNotNull('dilaporkan_pada'))->count());
         });
     }
 }

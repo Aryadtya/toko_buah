@@ -9,10 +9,10 @@
     @php($user = auth()->user())
     <header x-data="{ menu: false, cari: false, gulir: false }" @scroll.window="gulir = window.scrollY > 8" @keydown.escape.window="menu = false; cari = false"
             class="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur transition-shadow" :class="gulir && 'shadow-lg'">
-        <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:px-6 lg:px-8">
+        <div class="mx-auto flex h-16 max-w-7xl items-center gap-0 px-3 sm:gap-2 sm:px-6 lg:px-8">
             <a href="{{ route('beranda') }}" class="group mr-auto flex min-h-[44px] items-center gap-2 md:mr-2">
-                <span class="text-2xl group-hover:animate-goyang" aria-hidden="true">🍊</span>
-                <span class="whitespace-nowrap font-heading text-xl font-bold text-primary-700">{{ config('app.name') }}</span>
+                <span class="hidden text-2xl group-hover:animate-goyang min-[360px]:inline" aria-hidden="true">🍊</span>
+                <span class="whitespace-nowrap font-heading text-lg font-bold text-primary-700 sm:text-xl">{{ config('app.name') }}</span>
             </a>
 
             <form action="{{ route('katalog.index') }}" class="relative mx-auto hidden w-full max-w-md md:block" role="search">
@@ -24,6 +24,14 @@
             <button type="button" @click="cari = ! cari; menu = false" :aria-expanded="cari" class="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-primary-50 md:hidden" aria-label="Cari">
                 <x-ikon nama="cari" />
             </button>
+
+            @if ($user && ! $user->isAdmin())
+                <a href="{{ route('pesanan.index') }}" x-data="notifPesanan({{ $notifPesanan }}, @js(route('pesanan.notifikasi')))" class="relative flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-primary-50" :aria-label="'Pesanan, ' + jumlah + ' notifikasi'">
+                    <x-ikon nama="nota" class="h-6 w-6" />
+                    <span x-show="jumlah" x-cloak x-text="jumlah" class="absolute right-0 top-0 flex h-5 min-w-[1.25rem] animate-pantul items-center justify-center rounded-full bg-accent-700 px-1 text-xs font-bold text-white"></span>
+                    <span x-show="baru" x-cloak x-transition class="fixed inset-x-4 bottom-4 z-50 rounded-2xl bg-primary-700 p-4 text-center text-sm font-semibold text-white shadow-xl sm:left-auto sm:w-80" role="status">🚚 Pesanan Anda sedang dikirim!</span>
+                </a>
+            @endif
 
             @if (! $user?->isAdmin())
                 <a href="{{ route('keranjang.index') }}" class="relative flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-primary-50" aria-label="Keranjang, {{ $jumlahKeranjang }} item">
@@ -38,8 +46,6 @@
                 @auth
                     @if ($user->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="btn-utama">Panel admin</a>
-                    @else
-                        <a href="{{ route('pesanan.index') }}" class="btn px-3 hover:bg-primary-50">Pesanan</a>
                     @endif
                     <div class="relative" x-data="{ akun: false }" @click.outside="akun = false">
                         <button type="button" @click="akun = ! akun" :aria-expanded="akun" class="btn px-3 hover:bg-primary-50">
@@ -93,23 +99,7 @@
 
     <main class="flex-1">{{ $slot }}</main>
 
-    <footer class="mt-12 bg-primary-900 text-white">
-        <div class="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:px-8">
-            <div>
-                <p class="font-heading text-2xl font-bold">🍊 {{ config('app.name') }}</p>
-                <p class="mt-2 text-sm text-primary-200">Buah segar pilihan, diantar sampai depan pintu rumah Anda.</p>
-            </div>
-            <div class="text-sm">
-                <p class="font-semibold">Pengiriman</p>
-                <p class="mt-2 text-primary-200">Kurir Maxim atau Grab, dipesankan oleh toko.</p>
-            </div>
-            <div class="text-sm">
-                <p class="font-semibold">Pembayaran</p>
-                <p class="mt-2 text-primary-200">QRIS, transfer bank, e-wallet, atau bayar di tempat (COD).</p>
-            </div>
-        </div>
-        <p class="border-t border-primary-800 px-4 py-4 text-center text-sm text-primary-200">© {{ date('Y') }} {{ config('app.name') }}</p>
-    </footer>
+    <x-kaki :toko="$toko" />
     @stack('scripts')
 </body>
 </html>

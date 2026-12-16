@@ -25,6 +25,8 @@ class DatabaseSeeder extends Seeder
             User::query()->firstOrCreate(['email' => 'pelanggan@tokobuah.test'], ['name' => 'Pelanggan Contoh', 'password' => Hash::make('password'), 'no_hp' => '081200000000']);
         }
 
+        $this->call(MetodePembayaranSeeder::class);
+
         $kategori = collect(['Buah Lokal', 'Buah Impor', 'Buah Tropis'])->mapWithKeys(fn ($nama) => [$nama => Kategori::firstOrCreate(['nama' => $nama])]);
 
         foreach ([

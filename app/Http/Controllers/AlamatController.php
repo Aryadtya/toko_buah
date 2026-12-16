@@ -33,7 +33,11 @@ class AlamatController extends Controller
             $user->alamat()->create(['is_utama' => $utama] + $data);
         });
 
-        return redirect()->route($user->keranjang()->exists() ? 'checkout.create' : 'alamat.index')->with('success', 'Alamat disimpan.');
+        // Kembali ke checkout yang tadi (keranjang atau "Beli sekarang").
+        $tujuan = $request->session()->pull('checkout_kembali')
+            ?? route($user->keranjang()->exists() ? 'checkout.create' : 'alamat.index');
+
+        return redirect($tujuan)->with('success', 'Alamat disimpan.');
     }
 
     public function edit(Alamat $alamat)

@@ -1,6 +1,6 @@
 <x-app-layout :judul="$buah->nama">
     @php($bisaBeli = $buah->stok > 0 && (! auth()->check() || ! auth()->user()->isAdmin()))
-    <div class="wadah {{ $bisaBeli ? 'pb-40 md:pb-8' : '' }}" x-data="{ jumlah: 1, maks: {{ max($buah->stok, 1) }}, set(n) { this.jumlah = Math.min(this.maks, Math.max(1, parseInt(n) || 1)) } }">
+    <div class="wadah {{ $bisaBeli ? 'pb-52 sm:pb-40 md:pb-8' : '' }}" x-data="{ jumlah: 1, maks: {{ max($buah->stok, 1) }}, set(n) { this.jumlah = Math.min(this.maks, Math.max(1, parseInt(n) || 1)) } }">
         <a href="{{ route('katalog.index') }}" class="tautan">← Kembali ke katalog</a>
 
         <div class="mt-2 grid gap-6 md:grid-cols-2 md:gap-10">
@@ -29,7 +29,8 @@
                                     <input id="jumlah" type="number" name="jumlah" min="1" max="{{ $buah->stok }}" value="1" x-model="jumlah" @change="set(jumlah)" class="h-11 w-16 border-0 p-0 text-center text-base font-semibold focus:ring-primary-600">
                                     <button type="button" @click="set(jumlah + 1)" class="h-11 w-11 text-xl font-bold hover:bg-primary-50" aria-label="Tambah jumlah">+</button>
                                 </div>
-                                <button class="btn-utama flex-1"><x-ikon nama="keranjang" /> Tambah ke keranjang</button>
+                                <button class="btn-garis flex-1"><x-ikon nama="keranjang" /> <span class="hidden sm:inline">Tambah ke</span> Keranjang</button>
+                                <a :href="@js(route('checkout.create', ['beli' => $buah->id])) + '&jumlah=' + jumlah" href="{{ route('checkout.create', ['beli' => $buah->id]) }}" class="btn-utama w-full sm:w-auto sm:flex-1">Beli sekarang <x-ikon nama="panah" /></a>
                             </form>
                             <p class="mt-2 hidden text-sm text-ink-muted md:block">Subtotal: <span class="font-semibold text-ink" x-text="'Rp ' + (jumlah * {{ $buah->harga }}).toLocaleString('id-ID')">{{ rupiah($buah->harga) }}</span></p>
                         @else

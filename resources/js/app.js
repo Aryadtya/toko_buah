@@ -57,6 +57,56 @@ Alpine.data('bayarSnap', (url) => ({
     },
 }));
 
+/* Sisa waktu bayar, memakai jam server agar tidak terpengaruh jam perangkat. */
+Alpine.data('hitungMundur', (batas, sekarangServer) => ({
+    teks: '--:--',
+    init() {
+        const selisih = sekarangServer - Date.now() / 1000;
+        const tik = () => {
+            const sisa = Math.max(0, Math.round(batas - (Date.now() / 1000 + selisih)));
+            this.teks = `${String(Math.floor(sisa / 60)).padStart(2, '0')}:${String(sisa % 60).padStart(2, '0')}`;
+            if (sisa === 0) {
+                clearInterval(pewaktu);
+                setTimeout(() => window.location.reload(), 1500);
+            }
+        };
+        const pewaktu = setInterval(tik, 1000);
+        tik();
+    },
+}));
+
+Alpine.data('salin', (teks) => ({
+    sudah: false,
+    async salin() {
+        try {
+            await navigator.clipboard.writeText(teks);
+            this.sudah = true;
+            setTimeout(() => { this.sudah = false; }, 2000);
+        } catch {
+            window.prompt('Salin teks berikut:', teks);
+        }
+    },
+}));
+
+/* Badge pesanan dikirim, diperiksa berkala tanpa memuat ulang halaman. */
+Alpine.data('notifPesanan', (awal, url) => ({
+    jumlah: awal,
+    baru: false,
+    init() {
+        setInterval(async () => {
+            if (document.hidden) return;
+            try {
+                const { data } = await window.axios.get(url, { headers: { Accept: 'application/json' } });
+                if (data.jumlah > this.jumlah) {
+                    this.baru = true;
+                    setTimeout(() => { this.baru = false; }, 8000);
+                }
+                this.jumlah = data.jumlah;
+            } catch { /* coba lagi pada putaran berikutnya */ }
+        }, 20000);
+    },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();
 
@@ -76,4 +126,10 @@ if (kanvas) {
             },
         });
     });
+}
+
+/* Pustaka QR hanya diunduh di halaman pembayaran QRIS. */
+const kanvasQr = document.querySelector('canvas[data-qr]');
+if (kanvasQr) {
+    import('qrcode').then(({ default: QRCode }) => QRCode.toCanvas(kanvasQr, kanvasQr.dataset.qr, { width: 512, margin: 2, color: { dark: '#1F2A1F', light: '#FFFFFF' } }));
 }

@@ -34,6 +34,7 @@
                 <div class="min-w-0">
                     <h2 class="font-bold">Pembayaran</h2>
                     <p>{{ $bayar->metode->label() }}</p>
+                    @if ($bayar->manual())<p class="break-words text-sm font-semibold">{{ $bayar->tujuan_nama }} · {{ $bayar->tujuan_nomor }} a.n. {{ $bayar->tujuan_atas_nama }}</p>@endif
                     <p class="text-sm text-ink-muted">Kanal: {{ $bayar->channel ?: '-' }}<br>Referensi: <span class="break-all">{{ $bayar->referensi_gateway ?: '-' }}</span><br>Dibayar: {{ tanggal($bayar->dibayar_pada) }}</p>
                     @if ($pesanan->catatan)<h2 class="mt-3 font-bold">Catatan</h2><p class="whitespace-pre-line break-words">{{ $pesanan->catatan }}</p>@endif
                 </div>
@@ -49,13 +50,18 @@
                 @if ($status === 'diproses')
                     <form method="POST" action="{{ $url }}">@csrf @method('PATCH')<input type="hidden" name="aksi" value="kirim"><button class="btn-utama w-full"><x-ikon nama="truk" /> Kirim pesanan</button></form>
                 @endif
+                @if ($status === 'menunggu_pembayaran' && $bayar->manual())
+                    <p class="text-sm {{ $bayar->dilaporkan_pada ? 'font-semibold text-accent-700' : 'text-ink-muted' }}">{{ $bayar->dilaporkan_pada ? 'Pelanggan menyatakan sudah membayar '.tanggal($bayar->dilaporkan_pada).'. Cek mutasi rekening.' : 'Pelanggan belum menyatakan sudah membayar.' }}</p>
+                    <form method="POST" action="{{ $url }}" onsubmit="return confirm('Uang sudah masuk ke rekening?')">@csrf @method('PATCH')<input type="hidden" name="aksi" value="konfirmasi"><button class="btn-utama w-full"><x-ikon nama="centang" /> Konfirmasi pembayaran</button></form>
+                    <form method="POST" action="{{ $url }}" onsubmit="return confirm('Tolak pesanan ini? Stok akan dikembalikan.')">@csrf @method('PATCH')<input type="hidden" name="aksi" value="tolak"><button class="btn-hapus w-full">Tolak pesanan</button></form>
+                @endif
                 @if ($bisaLunas)
                     <form method="POST" action="{{ $url }}" onsubmit="return confirm('Uang sudah diterima?')">@csrf @method('PATCH')<input type="hidden" name="aksi" value="lunas"><button class="btn-utama w-full"><x-ikon nama="dompet" /> Tandai lunas</button></form>
                 @endif
                 @if ($status === 'diproses')
                     <form method="POST" action="{{ $url }}" onsubmit="return confirm('Batalkan pesanan ini? Stok akan dikembalikan.')">@csrf @method('PATCH')<input type="hidden" name="aksi" value="batal"><button class="btn-hapus w-full">Batalkan pesanan</button></form>
                 @endif
-                @if (! $bisaLunas && $status !== 'diproses')
+                @if (! $bisaLunas && $status !== 'diproses' && ! ($status === 'menunggu_pembayaran' && $bayar->manual()))
                     <p class="text-sm text-ink-muted">Tidak ada tindakan untuk status ini.</p>
                 @endif
             </section>

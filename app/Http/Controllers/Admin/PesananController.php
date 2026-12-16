@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\MetodeBayar;
 use App\Enums\StatusKirim;
+use App\Enums\StatusPembayaran;
 use App\Enums\StatusPesanan;
 use App\Exceptions\AturanBisnis;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AksiPesananRequest;
 use App\Models\Pesanan;
+use App\Services\PembayaranService;
 use App\Services\PesananService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,10 +54,32 @@ class PesananController extends Controller
             'kirim' => [$service->kirim($pesanan), 'Pesanan ditandai dikirim.'][1],
             'batal' => [$this->batalkan($pesanan, $service), 'Pesanan dibatalkan dan stok dikembalikan.'][1],
             'lunas' => [$service->tandaiLunas($pesanan), 'Pembayaran ditandai lunas.'][1],
+            'konfirmasi' => [$this->konfirmasi($pesanan, app(PembayaranService::class)), 'Pembayaran dikonfirmasi, pesanan diproses.'][1],
+            'tolak' => [$this->tolak($pesanan, $service), 'Pesanan ditolak dan stok dikembalikan.'][1],
             'kurir' => [$this->simpanKurir($request, $pesanan), 'Data kurir disimpan.'][1],
         };
 
         return back()->with('success', $pesan);
+    }
+
+    /** Untuk pembayaran ke rekening toko; Midtrans dilunasi oleh webhook. */
+    private function konfirmasi(Pesanan $pesanan, PembayaranService $service): void
+    {
+        if (! $pesanan->pembayaran->manual()) {
+            throw new AturanBisnis('Pembayaran ini tidak dikonfirmasi manual.');
+        }
+        $service->lunasi($pesanan);
+    }
+
+    private function tolak(Pesanan $pesanan, PesananService $service): void
+    {
+        DB::transaction(function () use ($pesanan, $service) {
+            $terbaru = Pesanan::query()->lockForUpdate()->findOrFail($pesanan->id);
+            if ($terbaru->status !== StatusPesanan::MENUNGGU_PEMBAYARAN || ! $terbaru->pembayaran->manual()) {
+                throw new AturanBisnis('Pesanan ini tidak sedang menunggu konfirmasi pembayaran.');
+            }
+            $service->batalkan($pesanan, StatusPembayaran::GAGAL);
+        });
     }
 
     private function batalkan(Pesanan $pesanan, PesananService $service): void

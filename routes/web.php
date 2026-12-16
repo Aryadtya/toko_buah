@@ -37,7 +37,9 @@ Route::middleware(['auth', 'customer'])->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
+    Route::get('/pesanan/notifikasi', [PesananController::class, 'notifikasi'])->name('pesanan.notifikasi');
     Route::get('/pesanan/{pesanan:kode}', [PesananController::class, 'show'])->name('pesanan.show');
+    Route::post('/pesanan/{pesanan:kode}/lapor', [PesananController::class, 'lapor'])->name('pesanan.lapor');
     Route::post('/pesanan/{pesanan:kode}/bayar', [PesananController::class, 'bayar'])->name('pesanan.bayar');
     Route::post('/pesanan/{pesanan:kode}/batal', [PesananController::class, 'batal'])->name('pesanan.batal');
     Route::post('/pesanan/{pesanan:kode}/selesai', [PesananController::class, 'selesai'])->name('pesanan.selesai');
@@ -54,6 +56,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('/buah/{buah}/tampil', [Admin\BuahController::class, 'tampil'])->name('buah.tampil');
     Route::resource('buah', Admin\BuahController::class)->parameters(['buah' => 'buah']);
     Route::resource('kategori', Admin\KategoriController::class)->parameters(['kategori' => 'kategori']);
+
+    Route::get('/pengaturan', [Admin\PengaturanController::class, 'index'])->name('pengaturan.index');
+    Route::put('/pengaturan/info', [Admin\PengaturanController::class, 'simpanInfo'])->name('pengaturan.info');
+    Route::post('/pengaturan/rekening', [Admin\PengaturanController::class, 'tambahRekening'])->name('pengaturan.rekening.tambah');
+    Route::put('/pengaturan/rekening/{metode}', [Admin\PengaturanController::class, 'ubahRekening'])->name('pengaturan.rekening.ubah');
+    Route::delete('/pengaturan/rekening/{metode}', [Admin\PengaturanController::class, 'hapusRekening'])->name('pengaturan.rekening.hapus');
 
     Route::get('/pesanan', [Admin\PesananController::class, 'index'])->name('pesanan.index');
     Route::get('/pesanan/{pesanan:kode}', [Admin\PesananController::class, 'show'])->name('pesanan.show');

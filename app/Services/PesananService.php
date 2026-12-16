@@ -30,9 +30,39 @@ class PesananService
         });
     }
 
+    /** Cadangan bila penjadwal tidak berjalan: batalkan saat halaman pesanan dibuka. */
+    public function batalkanBilaKedaluwarsa(Pesanan $pesanan): void
+    {
+        if ($pesanan->status !== StatusPesanan::MENUNGGU_PEMBAYARAN || ! $pesanan->batas_bayar?->isPast() || $pesanan->pembayaran->dilaporkan_pada) {
+            return;
+        }
+
+        try {
+            $this->batalkan($pesanan, StatusPembayaran::KEDALUWARSA);
+        } catch (AturanBisnis) {
+            // Status sudah berubah lebih dulu.
+        }
+        $pesanan->refresh();
+    }
+
+    public function laporkanBayar(Pesanan $pesanan): void
+    {
+        DB::transaction(function () use ($pesanan) {
+            $pesanan = Pesanan::query()->lockForUpdate()->findOrFail($pesanan->id);
+            $bayar = $pesanan->pembayaran;
+
+            if ($pesanan->status !== StatusPesanan::MENUNGGU_PEMBAYARAN || ! $bayar->manual() || $pesanan->batas_bayar?->isPast()) {
+                throw new AturanBisnis('Pembayaran pesanan ini tidak bisa dilaporkan lagi.');
+            }
+
+            $bayar->update(['dilaporkan_pada' => $bayar->dilaporkan_pada ?? now()]);
+        });
+    }
+
     public function kirim(Pesanan $pesanan): void
     {
         $pesanan->ubahStatus(StatusPesanan::DIKIRIM, function (Pesanan $p) {
+            $p->notif_kirim = true;
             $p->pengiriman->update(['status_kirim' => StatusKirim::DALAM_PERJALANAN, 'dikirim_pada' => now()]);
         });
     }

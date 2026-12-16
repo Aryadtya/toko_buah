@@ -12,6 +12,7 @@
         ['admin.pesanan.index', 'admin.pesanan.*', 'Pesanan', 'nota'],
         ['admin.komplain.index', 'admin.komplain.*', 'Komplain', 'pesan'],
         ['admin.ulasan.index', 'admin.ulasan.*', 'Ulasan', 'bintang'],
+        ['admin.pengaturan.index', 'admin.pengaturan.*', 'Pengaturan', 'dompet'],
     ])
     <div x-data="{ geser: false, lipat: false }" @keydown.escape.window="geser = false" class="flex min-h-dvh">
         <div x-show="geser" x-cloak x-transition.opacity @click="geser = false" class="fixed inset-0 z-30 bg-ink/50 md:hidden"></div>
@@ -26,6 +27,7 @@
                     <a href="{{ route($route) }}" title="{{ $label }}" @if (request()->routeIs($pola)) aria-current="page" @endif
                        class="flex min-h-[44px] items-center gap-3 rounded-xl px-3 font-semibold transition hover:translate-x-1 hover:bg-primary-800 {{ request()->routeIs($pola) ? 'bg-primary-700' : '' }}">
                         <x-ikon :nama="$ikon" /><span :class="lipat && 'md:sr-only lg:not-sr-only'">{{ $label }}</span>
+                        @if ($route === 'admin.pesanan.index' && $perluDicek)<span class="ml-auto rounded-full bg-accent-700 px-2 text-xs" title="Pembayaran perlu dicek">{{ $perluDicek }}</span>@endif
                     </a>
                 @endforeach
             </nav>

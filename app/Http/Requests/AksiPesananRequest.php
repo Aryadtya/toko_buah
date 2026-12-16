@@ -16,7 +16,7 @@ class AksiPesananRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'aksi' => ['required', Rule::in(['kirim', 'batal', 'kurir', 'lunas'])],
+            'aksi' => ['required', Rule::in(['kirim', 'batal', 'kurir', 'lunas', 'konfirmasi', 'tolak'])],
             'status_kirim' => ['nullable', Rule::enum(StatusKirim::class)],
             'no_referensi' => ['nullable', 'string', 'max:100'],
             'catatan_kurir' => ['nullable', 'string', 'max:1000'],

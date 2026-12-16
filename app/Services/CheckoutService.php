@@ -6,6 +6,8 @@ use App\Enums\MetodeBayar;
 use App\Enums\StatusPembayaran;
 use App\Enums\StatusPesanan;
 use App\Exceptions\AturanBisnis;
+use App\Models\Keranjang;
+use App\Models\MetodePembayaran;
 use App\Models\Pesanan;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -15,14 +17,20 @@ class CheckoutService
 {
     public function __construct(private StokService $stok) {}
 
-    /** Membuat pesanan lengkap dalam satu transaksi. Harga selalu dari database. */
+    /**
+     * Membuat pesanan lengkap dalam satu transaksi. Harga selalu dari database.
+     * Bila ada beli_buah_id ("Beli sekarang"), hanya buah itu yang dibeli dan keranjang dibiarkan.
+     */
     public function buatPesanan(User $user, array $data): Pesanan
     {
         return DB::transaction(function () use ($user, $data) {
             // Mengunci pengguna agar klik ganda tidak membuat dua pesanan.
             User::query()->whereKey($user->id)->lockForUpdate()->first();
 
-            $items = $user->keranjang()->with('buah')->orderBy('buah_id')->get();
+            $langsung = ! empty($data['beli_buah_id']);
+            $items = $langsung
+                ? collect([(new Keranjang(['buah_id' => $data['beli_buah_id'], 'jumlah' => $data['beli_jumlah']]))->load('buah')])
+                : $user->keranjang()->with('buah')->orderBy('buah_id')->get();
             if ($items->isEmpty()) {
                 throw new AturanBisnis('Keranjang masih kosong.');
             }
@@ -46,6 +54,13 @@ class CheckoutService
             $ongkir = (int) config('toko.ongkir.'.$data['layanan']);
             $online = $data['metode'] === MetodeBayar::ONLINE->value;
 
+            $tujuan = $online && ! empty($data['rekening_id'])
+                ? MetodePembayaran::where('aktif', true)->find($data['rekening_id'])
+                : null;
+            if (! empty($data['rekening_id']) && $online && ! $tujuan) {
+                throw new AturanBisnis('Metode pembayaran itu sudah tidak tersedia. Silakan pilih yang lain.');
+            }
+
             $pesanan = Pesanan::create([
                 'kode' => 'TB-'.now()->format('Ymd').'-'.Str::upper(Str::random(6)),
                 'user_id' => $user->id,
@@ -55,7 +70,7 @@ class CheckoutService
                 'subtotal' => $subtotal,
                 'total' => $subtotal + $ongkir,
                 'catatan' => $data['catatan'] ?? null,
-                'batas_bayar' => $online ? now()->addHours(config('toko.batas_bayar_jam')) : null,
+                'batas_bayar' => $online ? now()->addMinutes(config('toko.batas_bayar_menit')) : null,
             ]);
 
             $pesanan->detailPesanan()->createMany($detail);
@@ -64,8 +79,15 @@ class CheckoutService
                 'metode' => $data['metode'],
                 'jumlah' => $pesanan->total,
                 'status' => StatusPembayaran::BELUM_DIBAYAR,
+                'channel' => $tujuan?->jenis,
+                'tujuan_nama' => $tujuan?->nama,
+                'tujuan_nomor' => $tujuan?->nomor,
+                'tujuan_atas_nama' => $tujuan?->atas_nama,
+                'kode_qr' => $tujuan?->jenis === 'qris' ? Str::upper(Str::random(16)) : null,
             ]);
-            $user->keranjang()->delete();
+            if (! $langsung) {
+                $user->keranjang()->delete();
+            }
 
             return $pesanan;
         }, 3);

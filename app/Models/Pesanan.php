@@ -14,9 +14,9 @@ class Pesanan extends Model
 
     protected $table = 'pesanan';
 
-    protected $fillable = ['kode', 'user_id', 'alamat_id', 'alamat_teks', 'status', 'subtotal', 'total', 'catatan', 'batas_bayar', 'selesai_pada'];
+    protected $fillable = ['kode', 'user_id', 'alamat_id', 'alamat_teks', 'status', 'subtotal', 'total', 'catatan', 'batas_bayar', 'selesai_pada', 'notif_kirim'];
 
-    protected $casts = ['status' => StatusPesanan::class, 'subtotal' => 'integer', 'total' => 'integer', 'batas_bayar' => 'datetime', 'selesai_pada' => 'datetime'];
+    protected $casts = ['status' => StatusPesanan::class, 'subtotal' => 'integer', 'total' => 'integer', 'batas_bayar' => 'datetime', 'selesai_pada' => 'datetime', 'notif_kirim' => 'boolean'];
 
     /** Satu-satunya daftar transisi status yang sah (PRD 8.2). */
     private const TRANSISI = [

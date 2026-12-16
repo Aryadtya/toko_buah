@@ -18,7 +18,9 @@ class PesananKedaluwarsa extends Command
     public function handle(PesananService $service): int
     {
         $jumlah = 0;
-        $query = Pesanan::where('status', StatusPesanan::MENUNGGU_PEMBAYARAN)->where('batas_bayar', '<', now());
+        $query = Pesanan::where('status', StatusPesanan::MENUNGGU_PEMBAYARAN)->where('batas_bayar', '<', now())
+            // Pesanan yang sudah dilaporkan dibayar menunggu keputusan admin.
+            ->whereHas('pembayaran', fn ($q) => $q->whereNull('dilaporkan_pada'));
 
         foreach ($query->lazyById() as $pesanan) {
             try {

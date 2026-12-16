@@ -23,7 +23,7 @@
     .subjudul { @apply font-heading text-2xl font-semibold text-primary-900; }
     .wadah { @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8; }
     .tabel { @apply w-full text-left text-sm; }
-    .tabel th { @apply whitespace-nowrap px-4 py-3 font-semibold text-ink-muted; }
+    .tabel th { @apply relative whitespace-nowrap px-4 py-3 font-semibold text-ink-muted; }
     .tabel td { @apply px-4 py-3 align-middle; }
     .tabel tbody tr { @apply border-t border-line transition-colors hover:bg-primary-50; }
 }

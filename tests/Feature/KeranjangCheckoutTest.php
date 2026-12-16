@@ -81,7 +81,7 @@ class KeranjangCheckoutTest extends TestCase
         $pesanan = $this->pesanan('online');
 
         $this->assertSame('menunggu_pembayaran', $pesanan->status->value);
-        $this->assertTrue($pesanan->batas_bayar->between(now()->addHours(23), now()->addHours(25)));
+        $this->assertTrue($pesanan->batas_bayar->between(now()->addMinutes(29), now()->addMinutes(31)));
         $this->actingAs($pesanan->user)->get('/pesanan/'.$pesanan->kode)->assertOk()->assertSee('Bayar sekarang');
     }
 

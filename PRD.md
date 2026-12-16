@@ -835,3 +835,15 @@ Agent memakai nilai awal di bawah ini sampai pemilik proyek memutuskan lain.
 **Pemeriksaan responsif (tanpa scroll horizontal, lebar 320, 360, 390, 768, 1024, 1280, 1536 px):** `/`, `/buah/{slug}`, `/keranjang`, `/alamat`, `/alamat/create`, `/pesanan`, `/pesanan/{kode}`, `/profile`, `/admin`, `/admin/buah`, `/admin/buah/create`, `/admin/kategori`, `/admin/pesanan`, `/admin/pesanan/{kode}`, `/admin/komplain`, `/admin/ulasan`, `/checkout`, `/login`, `/register`, `/forgot-password`.
 
 **Belum diverifikasi:** pembayaran sandbox Midtrans sungguhan (kunci belum diisi, termasuk ketersediaan DANA), uji di ponsel fisik dan peramban selain Chromium.
+
+### 2026-12-16 (tambahan permintaan pemilik proyek)
+
+Permintaan ini mengubah bagian 7 (skema), 8, 11, dan 16.
+
+- **Daftar metode bayar** di checkout: QRIS, transfer bank, e-wallet (diisi admin di `/admin/pengaturan`), Midtrans (hanya bila kuncinya diisi), dan COD.
+- **QRIS mode simulasi:** QR unik per pesanan, diberi label DEMO, tidak bisa dibayar. Untuk QRIS sungguhan diperlukan QRIS resmi toko atau payment gateway.
+- **Konfirmasi manual:** pelanggan menekan "Saya sudah bayar", admin menekan "Konfirmasi pembayaran" atau "Tolak". Pesanan yang sudah dilaporkan tidak dibatalkan otomatis dan tidak bisa dibatalkan pelanggan.
+- **Batas bayar 30 menit** (`toko.batas_bayar_menit`, menggantikan 24 jam). `pesanan:kedaluwarsa` berjalan tiap menit; halaman pesanan juga membatalkan bila waktunya sudah lewat.
+- **Beli sekarang** tanpa mengubah keranjang; **notifikasi** pesanan dikirim (diperiksa tiap 20 detik); **footer** dengan medsos dan lokasi.
+- **Skema baru:** tabel `metode_pembayaran` dan `pengaturan`; `pembayaran` + `tujuan_nama`, `tujuan_nomor`, `tujuan_atas_nama`, `kode_qr`, `dilaporkan_pada`; `pesanan` + `notif_kirim`.
+- **Paket tambahan:** `qrcode` (npm), untuk menggambar QR di browser.

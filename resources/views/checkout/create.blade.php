@@ -4,8 +4,12 @@
     <div class="wadah pb-40 md:pb-8">
         <h1 class="judul">Checkout</h1>
         <form method="POST" action="{{ route('checkout.store') }}" class="mt-6 grid gap-6 md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem]"
-              x-data="{ layanan: @js(old('layanan', 'maxim')), metode: @js(old('metode', 'cod')), ongkir: @js($ongkir), rp(n) { return 'Rp ' + n.toLocaleString('id-ID') } }">
+              x-data="{ layanan: @js(old('layanan', 'maxim')), bayar: @js(old('bayar', 'cod')), ongkir: @js($ongkir), rp(n) { return 'Rp ' + n.toLocaleString('id-ID') } }">
             @csrf
+            @if ($beli)
+                <input type="hidden" name="beli_buah_id" value="{{ $beli['buah_id'] }}">
+                <input type="hidden" name="beli_jumlah" value="{{ $beli['jumlah'] }}">
+            @endif
             <div class="min-w-0 space-y-5">
                 <section class="kartu animate-naik p-4 sm:p-5" role="radiogroup" aria-label="Alamat pengiriman">
                     <h2 class="subjudul">1. Alamat</h2>
@@ -36,16 +40,10 @@
 
                 <section class="kartu animate-naik p-4 sm:p-5" style="animation-delay: 160ms" role="radiogroup" aria-label="Metode pembayaran">
                     <h2 class="subjudul">3. Pembayaran</h2>
-                    <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                        @foreach (['cod' => ['Bayar di tempat (COD)', 'Bayar saat buah diterima.'], 'online' => ['Bayar online', 'QRIS, transfer bank, atau e-wallet.']] as $nilai => [$judulBayar, $ket])
-                            <label class="{{ $pilihan }}">
-                                <input type="radio" name="metode" value="{{ $nilai }}" x-model="metode" class="mt-1 text-primary-600 focus:ring-primary-600">
-                                <span><span class="font-semibold">{{ $judulBayar }}</span><br><span class="text-sm text-ink-muted">{{ $ket }}</span></span>
-                            </label>
-                        @endforeach
-                    </div>
-                    <p x-show="metode === 'online'" x-cloak x-transition class="mt-2 text-sm text-accent-700">Selesaikan pembayaran dalam {{ config('toko.batas_bayar_jam') }} jam, atau pesanan dibatalkan otomatis.</p>
-                    @error('metode')<p class="mt-1 text-sm font-semibold text-berry-600">{{ $message }}</p>@enderror
+                    <x-daftar-bayar :rekening="$rekening" :midtrans="$midtrans" />
+                    <p x-show="bayar !== 'cod'" x-cloak x-transition class="mt-2 text-sm font-semibold text-accent-700">Selesaikan pembayaran dalam {{ config('toko.batas_bayar_menit') }} menit, atau pesanan dibatalkan otomatis.</p>
+                    @error('bayar')<p class="mt-1 text-sm font-semibold text-berry-600">{{ $message }}</p>@enderror
+                    @error('rekening_id')<p class="mt-1 text-sm font-semibold text-berry-600">Pilih metode pembayaran yang tersedia.</p>@enderror
                     <div class="mt-4"><x-isian nama="catatan" label="Catatan (opsional)" tipe="textarea" maxlength="1000" placeholder="mis. pilihkan yang belum terlalu matang" /></div>
                 </section>
             </div>

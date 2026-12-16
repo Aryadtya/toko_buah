@@ -14,7 +14,7 @@
             <div class="mt-6 space-y-3 lg:hidden">
                 @foreach ($pesanan as $p)
                     <a href="{{ route('pesanan.show', $p->kode) }}" class="kartu-hidup block p-4" data-muncul>
-                        <div class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold">{{ $p->kode }}</span><x-badge :status="$p->status" /></div>
+                        <div class="flex flex-wrap items-center justify-between gap-2"><span class="font-semibold">{{ $p->kode }} @if ($p->notif_kirim)<span class="ml-1 animate-pulse rounded-full bg-accent-700 px-2 py-0.5 text-xs text-white">Baru dikirim</span>@endif</span><x-badge :status="$p->status" /></div>
                         <p class="mt-1 truncate text-sm text-ink-muted">{{ $p->detailPesanan->pluck('nama_buah')->join(', ') }}</p>
                         <p class="mt-2 flex justify-between"><span class="text-sm text-ink-muted">{{ tanggal($p->created_at) }}</span><span class="font-semibold text-primary-700">{{ rupiah($p->total) }}</span></p>
                     </a>
@@ -26,7 +26,7 @@
                     <tbody>
                         @foreach ($pesanan as $p)
                             <tr>
-                                <td class="whitespace-nowrap font-semibold">{{ $p->kode }}</td>
+                                <td class="whitespace-nowrap font-semibold">{{ $p->kode }} @if ($p->notif_kirim)<span class="ml-1 animate-pulse rounded-full bg-accent-700 px-2 py-0.5 text-xs text-white">Baru</span>@endif</td>
                                 <td class="whitespace-nowrap">{{ tanggal($p->created_at) }}</td>
                                 <td class="max-w-[14rem] truncate">{{ $p->detailPesanan->pluck('nama_buah')->join(', ') }}</td>
                                 <td class="whitespace-nowrap font-semibold">{{ rupiah($p->total) }}</td>

@@ -42,8 +42,8 @@ class MidtransGateway implements PaymentGateway
                 ],
                 'expiry' => [
                     'start_time' => $pesanan->created_at->format('Y-m-d H:i:s O'),
-                    'unit' => 'hours',
-                    'duration' => config('toko.batas_bayar_jam'),
+                    'unit' => 'minutes',
+                    'duration' => config('toko.batas_bayar_menit'),
                 ],
             ]);
         } catch (Throwable $e) {

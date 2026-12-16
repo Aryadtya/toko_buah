@@ -46,7 +46,9 @@
 
         <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
             <div class="min-w-0 space-y-6">
-                @if ($bisaBayar)
+                @if ($bisaBayar && $bayar->manual())
+                    <x-bayar-manual :pesanan="$pesanan" />
+                @elseif ($bisaBayar)
                     <section class="rounded-2xl bg-accent-100 p-5" x-data="bayarSnap(@js(route('pesanan.bayar', $pesanan->kode)))">
                         <h2 class="subjudul">Menunggu pembayaran</h2>
                         <p class="mt-1">Bayar sebelum <strong>{{ tanggal($pesanan->batas_bayar) }}</strong>.</p>
@@ -120,7 +122,7 @@
                 <section class="kartu p-4">
                     <h2 class="font-semibold">Pembayaran</h2>
                     <dl class="mt-2 space-y-2 text-sm">
-                        <div class="flex justify-between gap-2"><dt class="text-ink-muted">Metode</dt><dd class="text-right font-semibold">{{ $bayar->metode->label() }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-ink-muted">Metode</dt><dd class="text-right font-semibold">{{ $bayar->tujuan_nama ?? $bayar->metode->label() }}</dd></div>
                         <div class="flex items-center justify-between gap-2"><dt class="text-ink-muted">Status</dt><dd><x-badge :status="$bayar->status" /></dd></div>
                         @if ($pesanan->batas_bayar)<div class="flex justify-between gap-2"><dt class="text-ink-muted">Batas bayar</dt><dd class="text-right">{{ tanggal($pesanan->batas_bayar) }}</dd></div>@endif
                     </dl>
@@ -133,7 +135,7 @@
                 @if (in_array($status, ['dikirim', 'selesai']) && ! $komplainTerbuka)
                     <a href="{{ route('komplain.create', $pesanan->kode) }}" class="btn-garis w-full">Ajukan komplain</a>
                 @endif
-                @if ($status === 'menunggu_pembayaran')
+                @if ($status === 'menunggu_pembayaran' && ! $bayar->dilaporkan_pada)
                     <form method="POST" action="{{ route('pesanan.batal', $pesanan->kode) }}" onsubmit="return confirm('Batalkan pesanan ini?')">@csrf<button class="btn-hapus w-full">Batalkan pesanan</button></form>
                 @endif
             </aside>
