@@ -832,6 +832,6 @@ Agent memakai nilai awal di bawah ini sampai pemilik proyek memutuskan lain.
 - Animasi memakai CSS dan JavaScript biasa, dan dimatikan bila perangkat meminta gerak minimal.
 - Test memakai database `toko_buah_test` (diatur di `phpunit.xml`).
 
-**Pemeriksaan responsif (tanpa scroll horizontal, lebar 320, 360, 390, 768, 1024, 1280, 1536 px):** `/`, `/buah/{slug}`, `/keranjang`, `/alamat`, `/alamat/create`, `/pesanan`, `/pesanan/{kode}`, `/profile`, `/admin`, `/admin/buah`, `/admin/buah/create`, `/admin/kategori`, `/admin/pesanan`, `/admin/pesanan/{kode}`, `/admin/komplain`, `/admin/ulasan`.
+**Pemeriksaan responsif (tanpa scroll horizontal, lebar 320, 360, 390, 768, 1024, 1280, 1536 px):** `/`, `/buah/{slug}`, `/keranjang`, `/alamat`, `/alamat/create`, `/pesanan`, `/pesanan/{kode}`, `/profile`, `/admin`, `/admin/buah`, `/admin/buah/create`, `/admin/kategori`, `/admin/pesanan`, `/admin/pesanan/{kode}`, `/admin/komplain`, `/admin/ulasan`, `/checkout`, `/login`, `/register`, `/forgot-password`.
 
 **Belum diverifikasi:** pembayaran sandbox Midtrans sungguhan (kunci belum diisi, termasuk ketersediaan DANA), uji di ponsel fisik dan peramban selain Chromium.
