@@ -1,0 +1,4 @@
+<?php
+namespace App\Http\Controllers;
+use App\Http\Requests\CheckoutRequest; use App\Services\CheckoutService; use RuntimeException;
+class CheckoutController extends Controller { public function create(){ $alamat=auth()->user()->alamat()->get();if($alamat->isEmpty())return redirect()->route('alamat.create')->with('error','Tambahkan alamat terlebih dahulu.');$items=auth()->user()->keranjang()->with('buah')->get();abort_if($items->isEmpty(),404,'Keranjang masih kosong.');return view('checkout.create',compact('alamat','items'));} public function store(CheckoutRequest $request,CheckoutService $service){try{$pesanan=$service->buatPesanan(auth()->user(),$request->validated());return redirect()->route('pesanan.show',$pesanan);}catch(RuntimeException $e){return redirect()->route('keranjang.index')->withErrors(['stok'=>$e->getMessage()]);}} }
