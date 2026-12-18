@@ -24,14 +24,13 @@ class AlamatController extends Controller
         $data = $request->validated();
         $user = $request->user();
 
-        DB::transaction(function () use ($data, $user) {
-            // Alamat pertama otomatis menjadi utama.
-            $utama = ! empty($data['is_utama']) || ! $user->alamat()->exists();
-            if ($utama) {
-                $user->alamat()->update(['is_utama' => false]);
-            }
-            $user->alamat()->create(['is_utama' => $utama] + $data);
-        });
+        // Tanpa transaksi: di PostgreSQL lewat perantara koneksi (pooler), satu langkah gagal
+        // membuat seluruh transaksi ditolak. Urutan ini tetap aman bila terhenti di tengah.
+        $utama = ! empty($data['is_utama']) || ! $user->alamat()->exists();
+        $baru = $user->alamat()->create(['is_utama' => $utama] + $data);
+        if ($utama) {
+            $user->alamat()->whereKeyNot($baru->id)->update(['is_utama' => false]);
+        }
 
         // Kembali ke checkout yang tadi (keranjang atau "Beli sekarang").
         $tujuan = $request->session()->pull('checkout_kembali')
@@ -52,13 +51,11 @@ class AlamatController extends Controller
         Gate::authorize('update', $alamat);
         $data = $request->validated();
 
-        DB::transaction(function () use ($data, $alamat) {
-            $utama = ! empty($data['is_utama']);
-            if ($utama) {
-                $alamat->user->alamat()->whereKeyNot($alamat->id)->update(['is_utama' => false]);
-            }
-            $alamat->update(['is_utama' => $utama] + $data);
-        });
+        $utama = ! empty($data['is_utama']);
+        $alamat->update(['is_utama' => $utama] + $data);
+        if ($utama) {
+            $alamat->user->alamat()->whereKeyNot($alamat->id)->update(['is_utama' => false]);
+        }
 
         return redirect()->route('alamat.index')->with('success', 'Alamat diperbarui.');
     }
@@ -67,10 +64,8 @@ class AlamatController extends Controller
     {
         Gate::authorize('update', $alamat);
 
-        DB::transaction(function () use ($alamat) {
-            $alamat->user->alamat()->update(['is_utama' => false]);
-            $alamat->update(['is_utama' => true]);
-        });
+        // Satu perintah SQL: hanya alamat ini yang utama.
+        $alamat->user->alamat()->update(['is_utama' => DB::raw('(id = '.(int) $alamat->id.')')]);
 
         return back()->with('success', 'Alamat utama diganti.');
     }

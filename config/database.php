@@ -85,8 +85,11 @@ return [
         'pgsql' => [
             'driver' => 'pgsql',
             // Integrasi Postgres di Vercel biasanya mengisi DATABASE_URL atau POSTGRES_URL secara otomatis.
-            'url' => env('DB_URL', env('DATABASE_URL', env('POSTGRES_URL'))),
-            'host' => env('DB_HOST', '127.0.0.1'),
+            // Neon: alamat "-pooler" (PgBouncer) merusak transaksi Laravel. Secara bawaan dipakai alamat langsung;
+            // isi DB_HINDARI_POOLER=false bila memang ingin memakai pooler.
+            'url' => ($url = env('DB_URL', env('DATABASE_URL', env('POSTGRES_URL')))) && env('DB_HINDARI_POOLER', true)
+                ? str_replace('-pooler.', '.', $url) : $url,
+            'host' => env('DB_HINDARI_POOLER', true) ? str_replace('-pooler.', '.', env('DB_HOST', '127.0.0.1')) : env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
             'database' => env('DB_DATABASE', 'laravel'),
             'username' => env('DB_USERNAME', 'root'),

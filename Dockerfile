@@ -4,6 +4,8 @@
 FROM dunglas/frankenphp:1-php8.3-bookworm AS base
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && install-php-extensions intl zip pdo_pgsql opcache
+# Kode tidak berubah saat berjalan, jadi PHP tidak perlu memeriksa ulang file tiap permintaan.
+RUN printf 'opcache.validate_timestamps=0\nopcache.memory_consumption=128\nopcache.max_accelerated_files=10000\nrealpath_cache_size=4096K\nrealpath_cache_ttl=600\n' > "$PHP_INI_DIR/conf.d/zz-cepat.ini"
 WORKDIR /app
 
 # --- Paket PHP (tanpa paket pengembangan) ---
@@ -29,7 +31,8 @@ COPY --from=assets /app/public/build ./public/build
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && composer dump-autoload --optimize --no-dev --no-scripts \
     && php artisan package:discover --ansi \
-    && php artisan view:cache
+    && php artisan view:cache \
+    && php artisan route:cache
 
 # --- Image yang dijalankan ---
 FROM base AS runtime
@@ -43,8 +46,8 @@ ENV PORT=80 \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
     DB_CONNECTION=pgsql \
-    CACHE_STORE=database \
-    SESSION_DRIVER=database \
+    CACHE_STORE=file \
+    SESSION_DRIVER=cookie \
     QUEUE_CONNECTION=sync \
     FOTO_DISK=database \
     TUGAS_VIA_PERMINTAAN=true \

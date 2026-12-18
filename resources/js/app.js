@@ -103,7 +103,7 @@ Alpine.data('notifPesanan', (awal, url) => ({
                 }
                 this.jumlah = data.jumlah;
             } catch { /* coba lagi pada putaran berikutnya */ }
-        }, 20000);
+        }, 60000);
     },
 }));
 
