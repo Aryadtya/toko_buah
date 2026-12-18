@@ -12,6 +12,7 @@
         ['admin.pesanan.index', 'admin.pesanan.*', 'Pesanan', 'nota'],
         ['admin.komplain.index', 'admin.komplain.*', 'Komplain', 'pesan'],
         ['admin.ulasan.index', 'admin.ulasan.*', 'Ulasan', 'bintang'],
+        ['admin.pelanggan.index', 'admin.pelanggan.*', 'Pelanggan', 'pengguna'],
         ['admin.pengaturan.index', 'admin.pengaturan.*', 'Pengaturan', 'dompet'],
     ])
     <div x-data="{ geser: false, lipat: false }" @keydown.escape.window="geser = false" class="flex min-h-dvh">

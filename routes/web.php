@@ -60,6 +60,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('buah', Admin\BuahController::class)->parameters(['buah' => 'buah']);
     Route::resource('kategori', Admin\KategoriController::class)->parameters(['kategori' => 'kategori']);
 
+    Route::get('/pelanggan', [Admin\PelangganController::class, 'index'])->name('pelanggan.index');
+    Route::delete('/pelanggan/{pelanggan}', [Admin\PelangganController::class, 'destroy'])->name('pelanggan.destroy');
     Route::get('/pengaturan', [Admin\PengaturanController::class, 'index'])->name('pengaturan.index');
     Route::put('/pengaturan/info', [Admin\PengaturanController::class, 'simpanInfo'])->name('pengaturan.info');
     Route::post('/pengaturan/rekening', [Admin\PengaturanController::class, 'tambahRekening'])->name('pengaturan.rekening.tambah');

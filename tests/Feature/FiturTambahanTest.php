@@ -184,4 +184,27 @@ class FiturTambahanTest extends TestCase
         $this->get('/')->assertSee('Terpopuler')->assertSee('3 terjual');
         $this->get('/buah?urut=terpopuler')->assertOk()->assertSeeInOrder(['Laris', 'Batalan']);
     }
+
+    public function test_admin_menghapus_pelanggan_tanpa_pesanan_saja(): void
+    {
+        $kosong = User::factory()->create(['email' => 'lupa@example.com']);
+        Alamat::factory()->create(['user_id' => $kosong->id]);
+        $pernahBeli = $this->pesanan()->user;
+        $admin = $this->admin();
+        $this->actingAs($admin)->get('/admin/pelanggan')->assertOk()->assertSee('lupa@example.com');
+
+        $this->delete("/admin/pelanggan/{$pernahBeli->id}")->assertSessionHas('error');
+        $this->assertModelExists($pernahBeli);
+        $this->delete("/admin/pelanggan/{$admin->id}")->assertForbidden();
+        $this->delete("/admin/pelanggan/{$kosong->id}")->assertSessionHas('success');
+        $this->assertModelMissing($kosong);
+        $this->assertDatabaseCount('alamat', 1);
+    }
+
+    public function test_pelanggan_tidak_bisa_membuka_daftar_pelanggan(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/admin/pelanggan')->assertForbidden();
+        $this->delete("/admin/pelanggan/{$user->id}")->assertForbidden();
+    }
 }
